@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>项目作品 · 李雅婷 | 个人简历</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<!-- ========== 导航 ========== -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="nav-logo" href="index.html">
+      <img class="avatar-mini" src="assets/photo.jpg" alt="李雅婷">
+      李雅婷<span class="dot">.</span>EE
+    </a>
+    <button class="nav-toggle" aria-label="展开导航" onclick="document.querySelector('.nav-links').classList.toggle('open')">☰</button>
+    <ul class="nav-links">
+      <li><a href="index.html">首页</a></li>
+      <li><a href="about.html">关于</a></li>
+      <li><a class="active" href="projects.html">项目</a></li>
+      <li><a href="contact.html">联系</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" style="padding:76px 0 40px">
+  <div class="grid-bg"></div>
+  <div class="wrap">
+    <span class="hero-tag">PROJECTS</span>
+    <h1 class="hero-name" style="font-size:clamp(36px,5vw,54px)">项目作品
+      <span class="en">Course Projects &amp; Experiments</span>
+    </h1>
+    <p class="hero-desc" style="margin-top:18px">以下是课程中完成的几个实验项目，覆盖单片机硬件控制、传感器数据采集与 Python 数据处理，均已完成搭建与调试。</p>
+  </div>
+</header>
+
+<main>
+  <section class="section" style="padding-top:48px">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="sec-num">01</span>
+        <h2 class="sec-title">实验项目</h2>
+        <span class="sec-sub">SELECTED PROJECTS</span>
+      </div>
+
+      <div class="projects">
+        <!-- 项目1：四路流水灯 -->
+        <div class="proj-card featured reveal">
+          <div class="proj-icon">💡</div>
+          <h3 class="proj-name">四路流水灯</h3>
+          <p class="proj-desc">基于 51 单片机的 GPIO 控制实验。通过 C 语言编程控制四个 LED 依次点亮与熄灭，实现循环流水效果，并使用 Proteus 进行电路仿真验证。</p>
+          <ul class="proj-points">
+            <li>搭建单片机最小系统，完成 LED 限流电阻与电路连接</li>
+            <li>用 C 语言编写延时函数与移位控制逻辑，实现多种流水模式</li>
+            <li>在 Proteus 中仿真调试，验证了硬件电路与程序逻辑的正确性</li>
+          </ul>
+          <div class="code-block">
+<span class="cc">// 四路流水灯核心逻辑（51单片机）</span>
+<span class="ck">while</span>(<span class="cv">1</span>) {
+  P1 = <span class="cv">0xFE</span>;        <span class="cc">// 点亮第1个LED</span>
+  <span class="ck">for</span>(i=<span class="cv">0</span>;i&lt;<span class="cv">4</span>;i++) {
+    P1 = (P1&lt;&lt;<span class="cv">1</span>) | <span class="cv">0x01</span>;  <span class="cc">// 左移一位</span>
+    <span class="ck">delay</span>(<span class="cv">500</span>);
+  }
+}
+          </div>
+          <div class="tags" style="margin-top:18px">
+            <span class="tag accent">51单片机</span><span class="tag">C语言</span><span class="tag">Proteus仿真</span><span class="tag">GPIO控制</span>
+          </div>
+        </div>
+
+        <!-- 项目2：温度检测 Python 小程序 -->
+        <div class="proj-card reveal">
+          <div class="proj-icon">🌡️</div>
+          <h3 class="proj-name">温度检测 Python 小程序</h3>
+          <p class="proj-desc">用 Python 读取温度传感器（DS18B20）经串口上传的数据，实时显示温度并在超过阈值时发出提醒，同时用 matplotlib 绘制温度变化曲线。</p>
+          <ul class="proj-points">
+            <li>通过 pyserial 读取串口数据并解析温度值</li>
+            <li>设置温度阈值，超温时输出提示信息</li>
+            <li>用 matplotlib 实时绘制温度曲线，直观展示变化趋势</li>
+          </ul>
+          <div class="tags">
+            <span class="tag accent">Python</span><span class="tag">pyserial</span><span class="tag">DS18B20</span><span class="tag">matplotlib</span>
+          </div>
+        </div>
+
+        <!-- 项目3：数字电压表 -->
+        <div class="proj-card reveal">
+          <div class="proj-icon">📟</div>
+          <h3 class="proj-name">简易数字电压表</h3>
+          <p class="proj-desc">基于单片机 ADC 模块的电压采集实验。将模拟电压转换为数字量，并在数码管上实时显示测量值，练习了 A/D 转换与显示驱动。</p>
+          <ul class="proj-points">
+            <li>理解 ADC 采样原理与参考电压设置</li>
+            <li>编写数码管动态扫描显示程序</li>
+            <li>对比万用表实测值，误差控制在合理范围</li>
+          </ul>
+          <div class="tags">
+            <span class="tag accent">ADC采样</span><span class="tag">数码管</span><span class="tag">单片机</span>
+          </div>
+        </div>
+
+        <!-- 项目4：Python 数据处理 -->
+        <div class="proj-card reveal">
+          <div class="proj-icon">📊</div>
+          <h3 class="proj-name">实验数据整理与可视化</h3>
+          <p class="proj-desc">用 Python 对多组实验测量数据进行整理、求平均值与误差分析，并生成图表，把枯燥的数据变成直观的结论，提升实验报告质量。</p>
+          <ul class="proj-points">
+            <li>用 pandas 进行数据清洗与统计计算</li>
+            <li>用 matplotlib 绘制折线图与柱状图</li>
+            <li>自动生成实验数据汇总表格</li>
+          </ul>
+          <div class="tags">
+            <span class="tag accent">pandas</span><span class="tag">matplotlib</span><span class="tag">数据分析</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 总结引导 ========== -->
+  <section class="section alt" style="padding:44px 0">
+    <div class="wrap" style="text-align:center">
+      <p class="lead reveal" style="margin:0 auto 20px">对项目或合作感兴趣？欢迎联系我。</p>
+      <a class="btn-primary" href="contact.html">查看联系方式 →</a>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2025 李雅婷 · 电子信息工程 · 电子261班</span>
+      <ul class="footer-nav">
+        <li><a href="index.html">首页</a></li>
+        <li><a href="about.html">关于</a></li>
+        <li><a href="projects.html">项目</a></li>
+        <li><a href="contact.html">联系</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/main.js"></script>
+</body>
+</html>
