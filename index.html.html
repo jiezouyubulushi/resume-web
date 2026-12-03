@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>回声·2000 — 千禧年校园恐怖互动叙事</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/vt323@5.3.0/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.3.0/chinese-simplified-300.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.3.0/chinese-simplified-400.css">
+<style>
+:root {
+  --bg: #06080a;
+  --crt: #080b0d;
+  --surface: rgba(175, 215, 200, 0.035);
+  --border: rgba(140, 200, 180, 0.14);
+  --border-strong: rgba(140, 200, 180, 0.28);
+  --accent: #78cfa0;
+  --accent-dim: rgba(120, 207, 160, 0.52);
+  --accent-soft: rgba(120, 207, 160, 0.09);
+  --warn: #c96b5e;
+  --text-primary: rgba(240, 248, 244, 0.98);
+  --text-body: rgba(232, 242, 237, 0.92);
+  --text-secondary: rgba(224, 238, 231, 0.68);
+  --text-faint: rgba(216, 232, 226, 0.5);
+  --font-display: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "VT323", "Noto Sans SC", "PingFang SC", monospace;
+  --radius: 10px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { height: 100%; }
+body {
+  min-height: 100%; background: var(--bg); color: var(--text-body);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.9;
+  font-weight: 300; letter-spacing: 0.035em;
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+img, svg { max-width: 100%; height: auto; }
+button { font-family: inherit; }
+
+/* ---------- CRT 氛围 ---------- */
+.crt-noise {
+  position: fixed; inset: 0; z-index: 40; pointer-events: none;
+  background-image: repeating-linear-gradient(0deg, rgba(0,0,0,0.20) 0px, rgba(0,0,0,0.20) 1px, transparent 1px, transparent 3px);
+  opacity: 0.6;
+}
+.crt-vignette {
+  position: fixed; inset: 0; z-index: 41; pointer-events: none;
+  background: radial-gradient(ellipse 85% 75% at 50% 45%, transparent 50%, rgba(0,0,0,0.62) 100%);
+  transition: background 1.6s ease;
+}
+body.flicker .crt-noise { animation: noiseFlicker 0.3s steps(2) infinite; }
+@keyframes noiseFlicker { 0% { opacity: 0.6; } 50% { opacity: 0.78; } 100% { opacity: 0.52; } }
+body.death-mode .crt-vignette {
+  background: radial-gradient(ellipse 80% 70% at 50% 45%, transparent 35%, rgba(48, 4, 8, 0.55) 100%);
+}
+body.death-mode .crt-noise { opacity: 0.75; }
+
+.glitch-once { animation: glitchShift 0.3s steps(3) 2; }
+@keyframes glitchShift {
+  0% { transform: translateX(0); filter: none; }
+  30% { transform: translateX(-5px); filter: hue-rotate(25deg) contrast(1.25); }
+  60% { transform: translateX(4px); filter: invert(0.08); }
+  100% { transform: translateX(0); filter: none; }
+}
+
+/* ---------- 开机 ---------- */
+.boot {
+  position: fixed; inset: 0; z-index: 60;
+  background: var(--crt);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 32px; text-align: center; padding: 32px; cursor: pointer;
+  transition: opacity 0.8s ease;
+}
+.boot.off { opacity: 0; pointer-events: none; }
+.boot-logo {
+  font-family: var(--font-mono); font-size: clamp(14px, 2.4vw, 20px);
+  color: var(--accent-dim); letter-spacing: 0.12em; text-align: left; line-height: 1.9;
+  text-shadow: 0 0 12px rgba(120, 207, 160, 0.25);
+}
+.boot-title {
+  font-family: var(--font-display); font-size: clamp(40px, 8vw, 76px);
+  font-weight: 300; letter-spacing: 0.06em; line-height: 1.1; color: var(--text-primary);
+  text-shadow: 0 0 24px rgba(120, 207, 160, 0.22);
+}
+.boot-title small { display: block; font-size: 0.3em; letter-spacing: 0.4em; color: var(--text-faint); margin-top: 12px; }
+.boot-hint {
+  font-family: var(--font-mono); font-size: 17px; color: var(--accent-dim);
+  border: 1px solid var(--border-strong); border-radius: 100px;
+  padding: 14px 36px; letter-spacing: 0.14em; min-height: 44px;
+  background: none; cursor: pointer; animation: blink 1.4s step-end infinite;
+}
+@keyframes blink { 50% { opacity: 0.25; } }
+.boot-warn { font-size: 13px; font-weight: 400; color: var(--text-secondary); max-width: 480px; line-height: 1.9; }
+
+/* ---------- 主体 ---------- */
+.game { max-width: 820px; margin: 0 auto; padding: 16px 20px 40px; }
+.hud {
+  position: sticky; top: 0; z-index: 30;
+  background: rgba(8, 11, 13, 0.94);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  margin-bottom: 16px; overflow: hidden; box-shadow: 0 4px 24px rgba(0,0,0,0.45);
+}
+.hud-bar {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 10px 16px; border-bottom: 1px solid var(--border); background: var(--surface);
+}
+.hud-dots { display: flex; gap: 6px; flex-shrink: 0; }
+.hud-dots span { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--border-strong); }
+.hud-title {
+  font-family: var(--font-mono); font-size: 16px; letter-spacing: 0.08em;
+  color: var(--text-secondary); flex: 1; min-width: 140px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.hud-time { font-family: var(--font-mono); font-size: 15px; color: var(--accent-dim); white-space: nowrap; }
+.hud-btn {
+  background: none; border: 1px solid var(--border); border-radius: 8px;
+  color: var(--text-secondary); cursor: pointer;
+  font-family: var(--font-mono); font-size: 14px; letter-spacing: 0.06em;
+  padding: 6px 12px; min-height: 44px; display: inline-flex; align-items: center;
+  transition: border-color 0.2s, color 0.2s;
+}
+.hud-btn:hover { border-color: var(--border-strong); color: var(--accent); }
+.hud-btn:active { transform: scale(0.96); }
+.hud-btn.off { color: var(--text-faint); border-style: dashed; }
+.hud-stats { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 10px 16px; align-items: center; }
+.hud-chip {
+  display: inline-flex; align-items: center; gap: 8px; font-size: 13px;
+  font-weight: 400; color: var(--text-secondary);
+  border: 1px solid var(--border); border-radius: 100px; padding: 4px 14px;
+}
+.hud-chip svg { width: 14px; height: 14px; stroke: var(--accent); }
+.hud-chip .val { font-family: var(--font-mono); font-size: 15px; color: var(--accent); }
+
+/* ---------- 剧情窗口 ---------- */
+.scene {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 32px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.45); margin-bottom: 16px;
+}
+.art-frame {
+  position: relative; width: 100%; height: 184px; margin-bottom: 24px;
+  border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+  background: #080c0e;
+}
+.art-frame svg { display: block; width: 100%; height: 100%; }
+.art-frame::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,0.28) 0px, rgba(0,0,0,0.28) 1px, transparent 1px, transparent 4px);
+  opacity: 0.7;
+}
+.art-caption {
+  position: absolute; bottom: 8px; left: 12px; z-index: 2;
+  font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.12em;
+  color: rgba(190, 225, 205, 0.5);
+}
+.scene-stamp {
+  font-family: var(--font-mono); font-size: 16px; letter-spacing: 0.1em;
+  color: var(--accent-dim); display: flex; align-items: center; gap: 12px; margin-bottom: 20px;
+}
+.scene-stamp::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--border-strong), transparent); }
+.scene-title {
+  font-family: var(--font-display); font-size: clamp(26px, 4vw, 34px);
+  font-weight: 300; letter-spacing: 0.04em; color: var(--text-primary);
+  margin-bottom: 20px; line-height: 1.35;
+}
+.scene-text { min-height: 120px; }
+.scene-text p { margin-bottom: 16px; font-size: 16px; line-height: 2.0; color: var(--text-body); letter-spacing: 0.045em; }
+.scene-text p .dim { color: var(--text-secondary); }
+.scene-text p .whisper {
+  color: var(--accent-dim); font-family: var(--font-mono);
+  font-size: 17px; letter-spacing: 0.14em;
+}
+.caret { display: inline-block; width: 9px; height: 18px; background: var(--accent); vertical-align: -3px; animation: blink 0.9s step-end infinite; margin-left: 2px; }
+.typing-hint { text-align: right; font-size: 12px; font-weight: 400; color: var(--text-secondary); letter-spacing: 0.08em; margin-bottom: 16px; }
+
+/* ---------- 选项 ---------- */
+.choices { display: grid; gap: 12px; }
+.choice-btn {
+  text-align: left; cursor: pointer; background: var(--surface);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  color: var(--text-body); padding: 16px 20px; min-height: 44px;
+  font-size: 15.5px; line-height: 1.7; letter-spacing: 0.02em;
+  transition: border-color 0.2s, background 0.2s, transform 0.2s cubic-bezier(0.2,0,0,1);
+}
+.choice-btn::before { content: "▸"; color: var(--accent); margin-right: 10px; font-size: 14px; }
+.choice-btn:hover { border-color: rgba(120, 207, 160, 0.42); background: var(--accent-soft); transform: translateY(-2px); }
+.choice-btn:active { transform: scale(0.98); }
+.choice-btn .tag {
+  font-family: var(--font-mono); font-size: 13px; color: var(--text-faint);
+  margin-left: 10px; letter-spacing: 0.08em;
+}
+
+/* ---------- 结局 ---------- */
+.ending-card {
+  background: linear-gradient(160deg, rgba(120,207,160,0.07), rgba(120,207,160,0.015) 60%), var(--surface);
+  border: 1px solid var(--border-strong); border-radius: var(--radius);
+  padding: 48px 32px; box-shadow: 0 8px 40px rgba(0,0,0,0.5); margin-bottom: 16px;
+}
+.ending-bad {
+  background: linear-gradient(160deg, rgba(120, 18, 26, 0.10), rgba(20, 4, 8, 0.2) 65%), var(--surface);
+  border-color: rgba(201, 107, 94, 0.3);
+}
+.ending-label { font-family: var(--font-mono); font-size: 16px; letter-spacing: 0.3em; color: var(--accent-dim); margin-bottom: 16px; }
+.ending-bad .ending-label { color: var(--warn); }
+.ending-title { font-size: clamp(30px, 5vw, 42px); font-weight: 300; color: var(--text-primary); letter-spacing: 0.06em; line-height: 1.35; margin-bottom: 20px; }
+.ending-bad .ending-title { color: #dfb2ab; }
+.ending-summary {
+  border-top: 1px dashed var(--border-strong); margin-top: 24px; padding-top: 20px;
+  font-size: 14px; font-weight: 400; color: var(--text-secondary); line-height: 2;
+}
+.ending-summary b { color: var(--accent); font-family: var(--font-mono); font-size: 15px; }
+.ending-bad .ending-summary b { color: var(--warn); }
+.restart-btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: var(--accent-soft); color: var(--accent);
+  border: 1px solid rgba(120, 207, 160, 0.4); border-radius: 100px;
+  padding: 16px 40px; min-height: 44px; font-size: 16px; letter-spacing: 0.08em;
+  cursor: pointer; transition: transform 0.2s cubic-bezier(0.2,0,0,1), background 0.2s;
+}
+.restart-btn:hover { background: rgba(120,207,160,0.18); transform: translateY(-2px); }
+.restart-btn:active { transform: scale(0.97); }
+.footer-note {
+  text-align: center; font-size: 13px; font-weight: 400; color: var(--text-secondary);
+  line-height: 2; padding: 24px 16px 0; letter-spacing: 0.04em;
+}
+.footer-note strong { color: var(--text-primary); font-weight: 400; }
+.ring-mark {
+  font-family: var(--font-mono); color: var(--warn); letter-spacing: 0.5em;
+  text-align: center; padding: 24px 0 8px; font-size: 18px;
+  animation: blink 2.2s step-end infinite;
+}
+
+/* ---------- 移动端 ---------- */
+@media (max-width: 640px) {
+  .game { padding: 12px 12px 32px; }
+  .scene { padding: 24px 20px; }
+  .art-frame { height: 150px; }
+  .hud-bar { padding: 8px 12px; }
+  .hud-time { display: none; }
+  .scene-text p { font-size: 15px; }
+  .choice-btn { padding: 14px 16px; }
+  .ending-card { padding: 32px 20px; }
+  .boot-logo { font-size: 13px; }
+}
+</style>
+</head>
+<body>
+
+<div class="crt-noise"></div>
+<div class="crt-vignette"></div>
+
+<!-- 氛围插画素材库：纯 SVG，无人物脸部，只有背影、光影与空场景 -->
+<div id="art-bank" style="display:none" aria-hidden="true">
+  <!-- 空走廊 -->
+  <svg id="art-corridor" viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="cg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1215"/><stop offset="1" stop-color="#040709"/></linearGradient>
+      <radialGradient id="cg2"><stop offset="0" stop-color="#c7b57a" stop-opacity="0.75"/><stop offset="1" stop-color="#c7b57a" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="640" height="200" fill="url(#cg1)"/>
+    <path d="M0 0 L210 62 L210 148 L0 200 Z" fill="#070b0e"/>
+    <path d="M640 0 L430 62 L430 148 L640 200 Z" fill="#070b0e"/>
+    <rect x="210" y="62" width="220" height="86" fill="#0a1012"/>
+    <ellipse cx="320" cy="104" rx="120" ry="62" fill="url(#cg2)" opacity="0.32"/>
+    <rect x="303" y="86" width="34" height="7" rx="2" fill="#d8c98d" opacity="0.8"/>
+    <path d="M210 62 L0 0 M430 62 L640 0 M210 148 L0 200 M430 148 L640 200" stroke="#1b282b" stroke-width="2"/>
+    <path d="M278 148 L320 62 L362 148 Z" fill="#000" opacity="0.35"/>
+    <path d="M316 150 Q320 118 324 150" stroke="#000" stroke-width="3" opacity="0.45" fill="none"/>
+    <path d="M320 148 L300 200 L340 200 Z" fill="#000" opacity="0.28"/>
+    <path d="M0 154 L210 148 M430 148 L640 154" stroke="#263437" stroke-width="1"/>
+  </svg>
+  <!-- 教室窗景 -->
+  <svg id="art-window" viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121a1d"/><stop offset="1" stop-color="#05090b"/></linearGradient></defs>
+    <rect width="640" height="200" fill="#080d0f"/>
+    <rect x="48" y="12" width="544" height="176" fill="url(#wg)" stroke="#223033" stroke-width="3"/>
+    <path d="M48 100 H592 M272 12 V188 M432 12 V188" stroke="#1d2b2e" stroke-width="4"/>
+    <path d="M48 100 h82 l14 88 H48 Z M226 100 h46 l10 88 h-56 Z M342 100 h90 l-8 88 h-86 Z M520 100 h72 v88 h-58 Z" fill="#0d1518" opacity="0.7"/>
+    <circle cx="210" cy="52" r="28" fill="#b9cbb8" opacity="0.06"/>
+    <path d="M300 188 q0 -54 22 -72 q22 18 22 72 Z" fill="#040708" opacity="0.9"/>
+    <path d="M306 116 q16 -22 32 0" fill="#040708"/>
+    <path d="M64 28 l4 62 M104 34 l-3 50 M468 24 l5 66 M552 32 l-4 58" stroke="#54706f" stroke-width="1" opacity="0.25"/>
+  </svg>
+  <!-- 雨窗 -->
+  <svg id="art-rain" viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="rg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1519"/><stop offset="1" stop-color="#05090c"/></linearGradient>
+    </defs>
+    <rect width="640" height="200" fill="url(#rg)"/>
+    <rect x="58" y="24" width="524" height="152" fill="#060b0e" stroke="#1b292d" stroke-width="2"/>
+    <path d="M58 100 H582 M320 24 V176" stroke="#172327" stroke-width="3"/>
+    <g stroke="#5f7f83" stroke-width="1" opacity="0.35">
+      <path d="M96 34 q6 30 0 70 t0 64"/><path d="M174 44 q-5 26 2 58 t-1 70"/>
+      <path d="M262 30 q7 34 0 76 t2 60"/><path d="M388 38 q-6 30 1 68 t-2 66"/>
+      <path d="M472 28 q5 36 -1 74 t3 64"/><path d="M548 42 q-4 28 2 62 t-1 68"/>
+    </g>
+    <circle cx="470" cy="92" r="34" fill="#b9cbb8" opacity="0.07"/>
+    <path d="M430 176 L448 120 h34 l18 56 Z" fill="#040708" opacity="0.9"/>
+    <path d="M452 120 q10 -18 20 0" fill="#040708"/>
+  </svg>
+  <!-- 雪花电视 -->
+  <svg id="art-tv" viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a0e10"/><stop offset="1" stop-color="#030506"/></linearGradient>
+      <pattern id="static" width="8" height="8" patternUnits="userSpaceOnUse">
+        <rect width="8" height="8" fill="#0b1012"/>
+        <rect x="0" y="0" width="2" height="2" fill="#8fa39c" opacity="0.35"/>
+        <rect x="4" y="3" width="2" height="2" fill="#c8d6cd" opacity="0.22"/>
+        <rect x="6" y="6" width="2" height="2" fill="#6d8a80" opacity="0.3"/>
+      </pattern>
+    </defs>
+    <rect width="640" height="200" fill="url(#tg)"/>
+    <rect x="188" y="18" width="264" height="164" rx="16" fill="#12191b" stroke="#243033" stroke-width="2"/>
+    <rect x="204" y="32" width="198" height="132" rx="10" fill="url(#static)"/>
+    <path d="M204 88 H402" stroke="#d6e2d9" stroke-width="2" opacity="0.18"/>
+    <path d="M204 118 H402" stroke="#d6e2d9" stroke-width="1" opacity="0.12"/>
+    <rect x="414" y="44" width="24" height="24" rx="12" fill="#1e292b" stroke="#334244"/>
+    <rect x="414" y="82" width="24" height="24" rx="12" fill="#1e292b" stroke="#334244"/>
+    <path d="M252 150 q48 -28 96 0" fill="none" stroke="#05090a" stroke-width="3"/>
+    <path d="M472 36 q-10 60 0 128" fill="none" stroke="#111a1c" stroke-width="2"/>
+  </svg>
+  <!-- 合影白点 -->
+  <svg id="art-photo" viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d6d2c4"/><stop offset="1" stop-color="#a9a99e"/></linearGradient></defs>
+    <rect width="640" height="200" fill="#0a0d0e"/>
+    <rect x="72" y="18" width="496" height="164" fill="url(#pg)" opacity="0.22"/>
+    <rect x="84" y="30" width="472" height="140" fill="#12191a" opacity="0.72"/>
+    <g fill="#05090b">
+      <circle cx="150" cy="78" r="12"/><path d="M132 158 L150 100 L168 158 Z"/>
+      <circle cx="228" cy="78" r="12"/><path d="M210 158 L228 100 L246 158 Z"/>
+      <circle cx="306" cy="78" r="12"/><path d="M288 158 L306 100 L324 158 Z"/>
+      <circle cx="384" cy="78" r="12"/><path d="M366 158 L384 100 L402 158 Z"/>
+      <circle cx="538" cy="78" r="12"/><path d="M520 158 L538 100 L556 158 Z"/>
+    </g>
+    <rect x="440" y="58" width="48" height="100" fill="#ddd9cc" opacity="0.82"/>
+    <path d="M440 58 l48 0 0 100 -48 0 Z" fill="#f2eee2" opacity="0.16"/>
+    <path d="M450 70 l6 80 M462 66 l4 88 M474 72 l8 74" stroke="#b9b5a8" stroke-width="1" opacity="0.5"/>
+    <text x="84" y="188" font-family="monospace" font-size="11" fill="#6f7f7a">1999.07 初二（3）班 · 全班合影</text>
+  </svg>
+  <!-- 雨夜天台 -->
+  <svg id="art-roof" viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="rg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1216"/><stop offset="1" stop-color="#030506"/></linearGradient></defs>
+    <rect width="640" height="200" fill="url(#rg2)"/>
+    <g stroke="#42585c" stroke-width="1" opacity="0.32">
+      <path d="M40 0 l-18 200 M100 0 l-10 200 M170 0 l-22 200 M250 0 l-8 200 M330 0 l-16 200 M410 0 l-10 200 M490 0 l-20 200 M570 0 l-12 200 M620 0 l-16 200"/>
+    </g>
+    <rect x="0" y="132" width="640" height="68" fill="#050809"/>
+    <path d="M0 132 H640" stroke="#253337" stroke-width="3"/>
+    <g stroke="#1c282b" stroke-width="3">
+      <path d="M60 132 V92 H580 V132"/><path d="M60 106 H580"/>
+    </g>
+    <rect x="276" y="96" width="88" height="36" fill="#040708" stroke="#1d2a2d" stroke-width="2"/>
+    <circle cx="368" cy="114" r="3" fill="#a9b8a4" opacity="0.6"/>
+    <path d="M312 132 q4 -34 12 -52 q-8 22 -4 52" fill="none" stroke="#0b1012" stroke-width="3" opacity="0.8"/>
+    <ellipse cx="320" cy="170" rx="70" ry="8" fill="#0b1215" opacity="0.6"/>
+  </svg>
+  <!-- 无号码来电 -->
+  <svg id="art-phone" viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg">
+    <defs><radialGradient id="phg"><stop offset="0" stop-color="#7a2323" stop-opacity="0.32"/><stop offset="1" stop-color="#7a2323" stop-opacity="0"/></radialGradient></defs>
+    <rect width="640" height="200" fill="#07090b"/>
+    <ellipse cx="320" cy="100" rx="270" ry="96" fill="url(#phg)"/>
+    <g fill="none" stroke="#8e3a36" stroke-width="1.5" opacity="0.55">
+      <circle cx="320" cy="100" r="42"/><circle cx="320" cy="100" r="68"/><circle cx="320" cy="100" r="96"/>
+    </g>
+    <rect x="284" y="40" width="72" height="120" rx="12" fill="#0b1012" stroke="#2b383a" stroke-width="2"/>
+    <rect x="292" y="54" width="56" height="72" fill="#05090a"/>
+    <text x="302" y="100" font-family="monospace" font-size="15" fill="#a4544c">00:00</text>
+    <circle cx="320" cy="146" r="7" fill="#253133"/>
+    <text x="266" y="188" font-family="monospace" font-size="12" fill="#6f625f">—— 来电号码：未知</text>
+  </svg>
+</div>
+
+<!-- 开机界面 -->
+<div class="boot" id="boot">
+  <div class="boot-logo">
+    MINGYUAN-COMPUTER CO. CRT-2000<br>
+    Memory Test: 640K OK &nbsp; TAPE: LOADED<br>
+    Loading STORY.EXE ... 100%
+  </div>
+  <div class="boot-title">回声 · 2000<small>千禧年校园恐怖互动叙事</small></div>
+  <button class="boot-hint" id="boot-start">— 按 下 启 动 —</button>
+  <p class="boot-warn">本作含持续低频音效、暗场、心理恐怖与暗示性死亡情节，无血腥画面。故事纯属虚构。建议佩戴耳机、调低亮度，在安静处独自游玩。<br>如果身边有人正在被欺负，请替他们说出来。</p>
+</div>
+
+<main class="game" id="game" style="display:none">
+  <div class="hud">
+    <div class="hud-bar">
+      <div class="hud-dots"><span></span><span></span><span></span></div>
+      <div class="hud-title" id="hud-title">STORY.EXE — 回声·2000</div>
+      <div class="hud-time" id="hud-time">2000.09.01 FRI</div>
+      <button class="hud-btn" id="bgm-toggle">音乐:开</button>
+      <button class="hud-btn" id="sfx-toggle">音效:开</button>
+    </div>
+    <div class="hud-stats">
+      <span class="hud-chip">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        章节 <span class="val" id="hud-chapter">序章</span>
+      </span>
+      <span class="hud-chip">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        线索 <span class="val" id="hud-clues">0/3</span>
+      </span>
+      <span class="hud-chip">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        心意 <span class="val" id="hud-bond">0</span>
+      </span>
+      <span class="hud-chip">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg>
+        勇气 <span class="val" id="hud-courage">0</span>
+      </span>
+    </div>
+  </div>
+
+  <div id="stage"></div>
+
+  <p class="footer-note">
+    《回声·2000》 · 一段虚构的千禧年校园往事<br>
+    <strong>如果身边有人正在被欺负，请替他们说出来 —— 你的声音，可能是一个人的整片天空。</strong><br>
+    遇到校园霸凌，请及时告诉老师和家长，或拨打 12355 青少年服务台。
+  </p>
+</main>
+
+<script>
+/* ================= 共用音频上下文 ================= */
+var AC = (function () {
+  var ctx = null;
+  return {
+    get: function () {
+      if (!ctx) {
+        try { ctx = new (window.AudioContext || window.webkitAudioContext)(); }
+        catch (e) { ctx = null; }
+      }
+      if (ctx && ctx.state === "suspended") ctx.resume();
+      return ctx;
+    }
+  };
+})();
+
+/* ================= 音效（短促，无外部资源） ================= */
+var Sound = (function () {
+  var enabled = true;
+  function blip(freq, dur, type, vol) {
+    if (!enabled) return;
+    var c = AC.get(); if (!c) return;
+    var o = c.createOscillator(), g = c.createGain();
+    o.type = type || "square"; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol || 0.04, c.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + (dur || 0.08));
+    o.connect(g); g.connect(c.destination);
+    o.start(); o.stop(c.currentTime + (dur || 0.08));
+  }
+  function noiseBurst(dur, vol, freq) {
+    if (!enabled) return;
+    var c = AC.get(); if (!c) return;
+    var len = Math.floor(c.sampleRate * dur);
+    var buf = c.createBuffer(1, len, c.sampleRate);
+    var arr = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) arr[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    var src = c.createBufferSource(); src.buffer = buf;
+    var f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = freq || 1800; f.Q.value = 1.2;
+    var g = c.createGain(); g.gain.value = vol || 0.05;
+    src.connect(f); f.connect(g); g.connect(c.destination);
+    src.start();
+  }
+  return {
+    key: function () { blip(760 + Math.random() * 140, 0.025, "square", 0.012); },
+    select: function () { blip(480, 0.09, "square", 0.04); blip(720, 0.1, "square", 0.03); },
+    page: function () { blip(260, 0.05, "triangle", 0.04); },
+    dread: function () {
+      if (!enabled) return;
+      var c = AC.get(); if (!c) return;
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = "sine"; o.frequency.setValueAtTime(98, c.currentTime);
+      o.frequency.linearRampToValueAtTime(42, c.currentTime + 1.4);
+      g.gain.setValueAtTime(0.075, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 1.5);
+      o.connect(g); g.connect(c.destination);
+      o.start(); o.stop(c.currentTime + 1.5);
+      noiseBurst(0.7, 0.035, 900);
+    },
+    ring: function (times) {
+      if (!enabled) return;
+      var c = AC.get(); if (!c) return;
+      var n = times || 3;
+      for (var k = 0; k < n; k++) {
+        (function (i) {
+          setTimeout(function () {
+            if (!enabled) return;
+            var cc = AC.get(); if (!cc) return;
+            var o1 = cc.createOscillator(), o2 = cc.createOscillator(), g = cc.createGain();
+            o1.type = "sine"; o1.frequency.value = 440;
+            o2.type = "sine"; o2.frequency.value = 480;
+            g.gain.setValueAtTime(0.0001, cc.currentTime);
+            g.gain.linearRampToValueAtTime(0.06, cc.currentTime + 0.05);
+            g.gain.exponentialRampToValueAtTime(0.0001, cc.currentTime + 1.1);
+            o1.connect(g); o2.connect(g); g.connect(cc.destination);
+            o1.start(); o2.start(); o1.stop(cc.currentTime + 1.2); o2.stop(cc.currentTime + 1.2);
+          }, i * 2200);
+        })(k);
+      }
+    },
+    toggle: function () { enabled = !enabled; return enabled; },
+    isOn: function () { return enabled; }
+  };
+})();
+
+/* ================= 持续 BGM：低频嗡鸣 + 磁带嘶声 + 远处铃声 + 湿脚步 ================= */
+var BGM = (function () {
+  var started = false, enabled = true, master, droneGain, hissGain, humOscs = [], eventTimer = null, intensity = 0;
+
+  function init() {
+    if (started) return;
+    var c = AC.get(); if (!c) return;
+    started = true;
+
+    master = c.createGain();
+    master.gain.value = enabled ? 0.5 : 0;
+    master.connect(c.destination);
+
+    // 低频嗡鸣：三个略微失谐的振荡器，制造不安的拍频
+    droneGain = c.createGain();
+    droneGain.gain.value = 0;
+    var lp = c.createBiquadFilter();
+    lp.type = "lowpass"; lp.frequency.value = 240; lp.Q.value = 0.7;
+    droneGain.connect(lp); lp.connect(master);
+    [43.65, 44.1, 65.4].forEach(function (f, i) {
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = i === 2 ? "triangle" : "sine";
+      o.frequency.value = f;
+      g.gain.value = i === 2 ? 0.18 : 0.5;
+      o.connect(g); g.connect(droneGain);
+      o.start();
+      humOscs.push(o);
+    });
+    // 极慢的音量起伏，像呼吸
+    var lfo = c.createOscillator(), lfoG = c.createGain();
+    lfo.type = "sine"; lfo.frequency.value = 0.07;
+    lfoG.gain.value = 0.035;
+    lfo.connect(lfoG); lfoG.connect(droneGain.gain);
+    lfo.start();
+
+    // 磁带嘶声：循环噪声 + 带通
+    var len = Math.floor(c.sampleRate * 3);
+    var buf = c.createBuffer(1, len, c.sampleRate);
+    var arr = buf.getChannelData(0);
+    for (var k = 0; k < len; k++) arr[k] = Math.random() * 2 - 1;
+    var src = c.createBufferSource(); src.buffer = buf; src.loop = true;
+    var bp = c.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 3200; bp.Q.value = 0.55;
+    hissGain = c.createGain(); hissGain.gain.value = 0;
+    src.connect(bp); bp.connect(hissGain); hissGain.connect(master);
+    src.start();
+
+    setIntensity(0);
+    scheduleEvents();
+  }
+
+  function setIntensity(level) {
+    intensity = level;
+    var c = AC.get(); if (!c || !started) return;
+    var t = c.currentTime;
+    droneGain.gain.cancelScheduledValues(t);
+    droneGain.gain.setTargetAtTime(0.10 + level * 0.11, t, 1.8);
+    hissGain.gain.cancelScheduledValues(t);
+    hissGain.gain.setTargetAtTime(0.012 + level * 0.022, t, 1.5);
+  }
+
+  function farBell() {
+    var c = AC.get(); if (!c || !started || !enabled) return;
+    var o = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter();
+    o.type = "sine";
+    o.frequency.setValueAtTime(1174 + Math.random() * 40, c.currentTime);
+    f.type = "lowpass"; f.frequency.value = 1600;
+    g.gain.setValueAtTime(0.0001, c.currentTime);
+    g.gain.linearRampToValueAtTime(0.018 + intensity * 0.014, c.currentTime + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 2.6);
+    o.connect(f); f.connect(g); g.connect(master);
+    o.start(); o.stop(c.currentTime + 2.7);
+  }
+
+  function wetStep() {
+    var c = AC.get(); if (!c || !started || !enabled) return;
+    var len = Math.floor(c.sampleRate * 0.16);
+    var buf = c.createBuffer(1, len, c.sampleRate);
+    var arr = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) arr[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+    var s = c.createBufferSource(); s.buffer = buf;
+    var f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 620;
+    var g = c.createGain(); g.gain.value = 0.03 + intensity * 0.02;
+    s.connect(f); f.connect(g); g.connect(master);
+    s.start();
+  }
+
+  function scheduleEvents() {
+    if (eventTimer) clearInterval(eventTimer);
+    eventTimer = setInterval(function () {
+      if (!enabled || !started) return;
+      var r = Math.random();
+      if (r < 0.45) farBell();
+      else if (r < 0.75) { wetStep(); setTimeout(wetStep, 520); setTimeout(wetStep, 1040); }
+      else if (r < 0.9) {
+        var c = AC.get();
+        if (c) {
+          var o = c.createOscillator(), g = c.createGain();
+          o.type = "sine";
+          o.frequency.setValueAtTime(2400 + Math.random() * 800, c.currentTime);
+          o.frequency.exponentialRampToValueAtTime(300, c.currentTime + 0.5);
+          g.gain.setValueAtTime(0.012, c.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.55);
+          o.connect(g); g.connect(master);
+          o.start(); o.stop(c.currentTime + 0.6);
+        }
+      }
+    }, 7000);
+  }
+
+  function dread() {
+    if (!started || !enabled) return;
+    setIntensity(Math.min(1.6, intensity + 0.6));
+    farBell();
+    setTimeout(function () { setIntensity(Math.max(0, intensity - 0.45)); }, 6000);
+  }
+
+  function toggle() {
+    enabled = !enabled;
+    var c = AC.get();
+    if (c && master) master.gain.setTargetAtTime(enabled ? 0.5 : 0, c.currentTime, 0.4);
+    return enabled;
+  }
+
+  function ending(kind) {
+    var c = AC.get(); if (!c || !master) return;
+    if (kind === "death") {
+      setIntensity(1.6);
+      Sound.ring(4);
+      setTimeout(function () {
+        master.gain.setTargetAtTime(0.08, c.currentTime, 2.5);
+        setIntensity(0.2);
+      }, 9000);
+    } else {
+      setIntensity(0.15);
+      [523.25, 659.25, 783.99].forEach(function (f, i) {
+        setTimeout(function () {
+          var cc = AC.get(); if (!cc) return;
+          var o = cc.createOscillator(), g = cc.createGain();
+          o.type = "sine"; o.frequency.value = f;
+          g.gain.setValueAtTime(0.0001, cc.currentTime);
+          g.gain.linearRampToValueAtTime(0.025, cc.currentTime + 0.4);
+          g.gain.exponentialRampToValueAtTime(0.0001, cc.currentTime + 3.2);
+          o.connect(g); g.connect(master);
+          o.start(); o.stop(cc.currentTime + 3.3);
+        }, i * 420);
+      });
+    }
+  }
+
+  return { init: init, setIntensity: setIntensity, dread: dread, toggle: toggle, ending: ending, isOn: function () { return enabled; } };
+})();
+
+/* ================= 安全渲染：先整体转义，再只还原白名单内联标记 ================= */
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function sanitizeRich(s) {
+  var esc = escapeHtml(s);
+  esc = esc.replace(/\{dim\}([\s\S]*?)\{\/span\}/g, '<span class="dim">$1</span>');
+  esc = esc.replace(/\{wh\}([\s\S]*?)\{\/span\}/g, '<span class="whisper">$1</span>');
+  esc = esc.replace(/\{b\}([\s\S]*?)\{\/span\}/g, "<b>$1</b>");
+  return esc;
+}
+function stripMarkers(s) {
+  return String(s).replace(/\{\/?(?:dim|wh|b|span)\}/g, "");
+}
+
+/* ================= 剧情数据：内联标记 dim 次要文字，wh 纸条低语，b 加粗，闭合标记用 span 结束标记 ================= */
+var SCENES = {
+  prologue: {
+    chapter: "序章", time: "2000.09.01 FRI", title: "转学第一天", art: "art-corridor",
+    text: [
+      "2000年9月1日，星期五。",
+      "风扇在头顶吱呀作响，黑板右上方的老式广播喇叭滋滋作响。粉笔灰在斜射进来的阳光里浮动，像一场下不完的小雪。",
+      "你叫{dim}陈默{/span}，今天转学到{dim}青川一中初二（3）班{/span}。班主任把你安排在最后一排——旁边坐着一个扎马尾的女生，校服袖口磨得起了毛边，正低头写着什么。",
+      "她察觉到你在看，飞快地合上本子，朝你极轻地点了一下头。",
+      "下课前，你看见她本子扉页上的名字：{wh}林小雨{/span}。",
+      "走廊尽头有一台旧电视，插头从没插过。值日生说，它总在晚自习自己亮起雪花——那是给“回不来的人”看的。你当时笑了笑，没当真。"
+    ],
+    choices: [
+      { t: "主动和她打招呼，做个自我介绍", tag: "结交", next: "p_greet", fx: { bond: 1 } },
+      { t: "先安静观察这个陌生的班级", tag: "谨慎", next: "p_watch", fx: { clue: "c0" } }
+    ]
+  },
+  p_greet: {
+    chapter: "序章", time: "2000.09.01 FRI", title: "你好，我叫陈默", art: "art-window",
+    text: [
+      "你从书包里摸出一张崭新的卡片纸，写下名字递过去：{dim}“你好，我叫陈默。今天刚转来的。”{/span}",
+      "林小雨愣了一下，接过卡片，抿着嘴笑了一下——那笑容很短，像是不太习惯。",
+      "{dim}“林小雨。”{/span}她小声说，“你坐我旁边……挺好的。”",
+      "她说“挺好的”时，眼睛快速扫过教室后排——三个男生围在一起传纸条，笑声压得很低，像隔着一层水传来。",
+      "其中一个虎背熊腰的冲这边努了努下巴，纸条瞬间塞进了裤兜。",
+      "林小雨把头低了下去。",
+      "{wh}——下课后，别走太早。{/span}不知是谁用气声说了这么一句。你回头，后排三个人都在笑，没人承认。走廊那头，老电视的雪花声滋滋地响着。"
+    ],
+    choices: [
+      { t: "下课后留下来，看看会发生什么", tag: "直面", next: "c1_open", fx: { courage: 1 } },
+      { t: "假装没听见，按时放学回家", tag: "回避", next: "c1_home" }
+    ]
+  },
+  p_watch: {
+    chapter: "序章", time: "2000.09.01 FRI", title: "安静的观察者", art: "art-window",
+    text: [
+      "你决定先不出声。转学生最忌讳第一天就惹事——你是这么告诉自己的。",
+      "一整节课，你用眼角余光扫过教室：前排是埋头刷题的课代表，中间几个女生在看新买的《当代歌坛》，窗边贴着千禧年海报——“新千年，新起点”。",
+      "后排角落那个虎背熊腰的男生——后来你知道他叫{dim}周锐{/span}——把一张纸条弹到林小雨背上。纸条落地，她没有回头，只是肩膀绷紧了一瞬。",
+      "她的同桌装作没看见，把椅子往窗边挪了挪。全班安静得像什么都没发生。",
+      "放学时，你在她椅子上发现一张揉皱的纸：{wh}明天也穿这件脏校服吗？{/span}",
+      "纸条背面印着半串被水泡烂的数字，像电话号码，又像什么编号。你把它收进口袋。走廊尽头，那台旧电视正亮着雪花。"
+    ],
+    choices: [
+      { t: "收好纸条，明天早点到校看看情况", tag: "留意", next: "c1_open", fx: { clue: "c0" } },
+      { t: "把纸条揉回去，当作没看见", tag: "回避", next: "c1_home" }
+    ]
+  },
+  c1_home: {
+    chapter: "第一章", time: "2000.09.02 SAT", title: "回家的路", art: "art-rain",
+    text: [
+      "你骑车穿过巷子，路过小卖部，玻璃柜台里摆着北冰洋汽水和大大泡泡糖。收音机里放着周杰伦的歌——老板说，这歌手今年刚火。",
+      "一切都很平常。可你躺在床上时，白天那句话总在耳边打转：{wh}——下课后，别走太早。{/span}",
+      "窗外下起雨。雨点打在防盗窗上，一下、一下，像有人在窗外轻轻敲门。",
+      "你翻了个身，决定明天……先看看再说。"
+    ],
+    choices: [
+      { t: "第二天到校", tag: "继续", next: "c1_open" }
+    ]
+  },
+  c1_open: {
+    chapter: "第一章", time: "2000.09.04 MON", title: "淋湿的课本", art: "art-rain",
+    text: [
+      "星期一早自习，你到教室时，林小雨已经坐在座位上了。",
+      "她的课本一页页全被水泡皱了——不知是谁把拖把水倒进了她敞开的书包。字迹晕开，像哭花的脸。",
+      "窗台上有一串湿脚印，从走廊一路延伸到她的座位，又原路返回。脚印很小，鞋尖朝着墙。",
+      "周围的人在早读，声音整齐响亮，没有一个人朝这边看。仿佛那摊开的书包里，装的是别人的事故。",
+      "林小雨没哭。她只是一页页把书分开，铺在窗台上晾，动作很慢，很轻，像在对待什么易碎品。",
+      "一张小纸片从书页里滑出来，飘到你脚边。是她自己的笔迹，写了一半的作文：{dim}《我的朋友》{/span}。",
+      "{wh}“我从来没有朋友。如果有一天有人愿意听我说话……”{/span}",
+      "后面的内容被撕掉了。"
+    ],
+    choices: [
+      { t: "帮她把书搬到窗台，一起晾", tag: "结交", next: "c1_help", fx: { bond: 1 } },
+      { t: "趁没人注意，把作文纸片收起来", tag: "线索", next: "c1_secret", fx: { clue: "c1" } },
+      { t: "举手报告老师", tag: "正面", next: "c1_teacher", fx: { courage: 1 } }
+    ]
+  },
+  c1_help: {
+    chapter: "第一章", time: "2000.09.04 MON", title: "窗台上的书", art: "art-rain",
+    text: [
+      "你走过去，没说话，只是把她怀里的书接过来一半，一本本铺到窗台上。阳光正好。",
+      "林小雨看了你很久，忽然用很小的声音说：{dim}“你不怕吗？”{/span}",
+      "“怕什么？”",
+      "{dim}“……怕被一起弄湿。”{/span}",
+      "后排传来周锐懒洋洋的声音：{wh}“哟，新来的，手挺勤快啊。”{/span}",
+      "教室里有人嗤嗤地笑。窗台上的书页被风掀起一角，哗啦作响。那串湿脚印不知什么时候，又多了一串，正对着你的座位。",
+      "林小雨飞快地说了句“谢谢”，把书抱回去。那本写了一半的《我的朋友》留在窗台上，又被风翻过一页——背面用铅笔描了一遍又一遍：",
+      "{wh}纸条·一：别多管闲事。这是为你好。{/span}"
+    ],
+    choices: [
+      { t: "把这张“纸条”也收起来", tag: "线索", next: "c2_open", fx: { clue: "c1" } },
+      { t: "装作没看见，回自己座位", tag: "回避", next: "c2_open" }
+    ]
+  },
+  c1_secret: {
+    chapter: "第一章", time: "2000.09.04 MON", title: "半页作文", art: "art-window",
+    text: [
+      "你把那张写着《我的朋友》的纸片折好，收进铁皮文具盒最底层。",
+      "{dim}“我从来没有朋友。如果有一天有人愿意听我说话……”{/span}",
+      "这半句话在你脑子里转了一整天。课上到一半，你抬头，发现林小雨也在看你——就一瞬，然后她低下头去，耳朵红了。",
+      "原来一直有人在被看着，也一直在看着别人。",
+      "下午课间，你听见后排在传：{wh}“她要是敢告状，有她好看的。”{/span}",
+      "放学时你回头看了一眼：那台旧电视还亮着。屏幕雪花里，似乎有一道竖直的、黑色的影子——你眨了下眼，又没有了。"
+    ],
+    choices: [
+      { t: "把这句话记在心里", tag: "线索", next: "c2_open", fx: { clue: "c1" } },
+      { t: "假装什么都没听见", tag: "回避", next: "c2_open" }
+    ]
+  },
+  c1_teacher: {
+    chapter: "第一章", time: "2000.09.04 MON", title: "办公室的粉笔字", art: "art-corridor",
+    text: [
+      "你举手报告了班主任。",
+      "班主任姓刘，四十来岁，桌上摊着一份没改完的月考卷。他听完，抬眼看了看窗外，又看了看你。",
+      "{dim}“泼水？同学之间打打闹闹嘛。都是小孩子，哪有什么大事。”{/span}",
+      "“可是她的书全湿了——”",
+      "{dim}“我安排他们自己和解。你先回去上课。”{/span}",
+      "你走出办公室。门没关严，你听见刘老师拿起话筒：{wh}“周锐，你过来一下。”{/span}",
+      "然后是周锐轻飘飘的一句：“老师，我真没干嘛。”",
+      "再然后，是粉笔敲黑板的声音。谈话结束了，前后不到一分钟。",
+      "回到教室，林小雨的课桌上多了一行刻痕，很浅，要用手指摸才能感觉到：{wh}多管闲事。{/span}",
+      "——这次，是刻给你的。走廊尽头那台电视的雪花声，比平时响了。"
+    ],
+    choices: [
+      { t: "记下这行刻痕，事情没那么简单", tag: "线索", next: "c2_open", fx: { clue: "c1" } },
+      { t: "算了，老师都不管，我管什么", tag: "回避", next: "c2_open" }
+    ]
+  },
+  c2_open: {
+    chapter: "第二章", time: "2000.09.07 THU", title: "晚自习停电", art: "art-tv",
+    text: [
+      "星期四晚自习，九点整，全校突然停电。",
+      "日光灯熄灭的瞬间，整栋楼像被按进深水里。只有走廊尽头的应急灯亮着一粒昏黄的光，窗外黑得像没有边的幕布。",
+      "教室里响起哄笑和口哨，有人点起蜡烛头，火光把每张脸照得一跳一跳。",
+      "你发现林小雨的座位是空的。书包还在椅子上。窗外，有人影从侧门走出去——很瘦，校服在黑暗里泛着灰白。",
+      "紧接着，广播喇叭响了。停电了，广播本不该有电。喇叭里有人在念什么，声音失真，断断续续，混着滋滋的电流声——",
+      "{wh}“我的朋友……我的朋友……”{/span}",
+      "广播室里亮着红灯。那台旧电视也在亮，屏幕上全是雪花，前头没有任何人坐着。"
+    ],
+    fx: "dread",
+    choices: [
+      { t: "循着声音走出去，看个究竟", tag: "直面", next: "c2_hall", fx: { courage: 1 } },
+      { t: "叫上同桌一起去", tag: "稳妥", next: "c2_hall" },
+      { t: "留在教室，等电来", tag: "回避", next: "c2_stay" }
+    ]
+  },
+  c2_hall: {
+    chapter: "第二章", time: "2000.09.07 THU 21:12", title: "走廊尽头", art: "art-corridor",
+    text: [
+      "走廊比教室里冷得多。你踩着一地摇晃的烛光往前走，应急灯那粒黄光越来越近。",
+      "声音来自广播室隔壁的楼梯间。你站在楼梯口，看见林小雨背靠着墙坐在台阶上，抱着膝盖。",
+      "高一级台阶上坐着周锐的两个跟班。周锐站在更高处，手里举着一台摄像机——广播里念的，是带子里录的。",
+      "那盘录像带没有标签。带子里是林小雨的声音，念着《我的朋友》。周锐按下暂停，笑：{dim}“想哭吗？想哭就求我。”{/span}",
+      "林小雨没有出声。",
+      "应急灯忽然闪了两下。闪灭的间隙里，台阶上的影子拉得特别长，长到贴上天花板——而天花板上多了一缕黑色的长发，垂下来，轻轻晃着。",
+      "你的脚步声让所有人转过头来。"
+    ],
+    fx: "dread",
+    choices: [
+      { t: "站在楼梯口大声说：“录像带交出来。”", tag: "勇气", next: "c2_stand", fx: { courage: 2 } },
+      { t: "走过去，坐到林小雨身边，一句话不说", tag: "陪伴", next: "c2_sit", fx: { bond: 2 } },
+      { t: "退出楼梯间，去摇醒值班老师", tag: "迂回", next: "c2_duty", fx: { courage: 1 } }
+    ]
+  },
+  c2_stand: {
+    chapter: "第二章", time: "2000.09.07 THU 21:15", title: "你的声音", art: "art-corridor",
+    text: [
+      "{dim}“录像带，交出来。”{/span}",
+      "你的声音在空楼梯间里响得反常地大。应急灯照着，周锐眯起眼睛打量你，像在打量一件不知深浅的货物。",
+      "{wh}“新来的，你算哪根葱？”{/span}",
+      "“算一个看见的人。”你说，“今晚值班的是教导主任，广播室离值班室十米。你要不要猜，他现在听没听见？”",
+      "其实你不知道值班主任听没听见。但周锐在猜——猜，就是他不熟悉的领域。录像带被塞给了你，三个人挤过去时撞了你的肩膀一下，很重。",
+      "楼梯间安静下来，只剩应急灯轻微的电流声。天花板上那缕长发不见了。",
+      "林小雨抬起头，眼睛在昏黄的光里亮得吓人。{dim}“……你为什么要帮我？”{/span}",
+      "你想了想：“因为换作是我，我也希望有人站出来。”",
+      "她低头，用袖子飞快地抹了下眼睛，把一张折成小方块的纸塞进你手心：{wh}纸条·二：他们说，看见的人也会变成下一个。可我还是想谢谢你。{/span}"
+    ],
+    fx: "dread",
+    choices: [
+      { t: "把纸条收好", tag: "线索", next: "c3_open", fx: { clue: "c2" } },
+      { t: "当场把纸条读出来，让她别怕", tag: "勇气", next: "c3_open", fx: { clue: "c2", courage: 1 } }
+    ]
+  },
+  c2_sit: {
+    chapter: "第二章", time: "2000.09.07 THU 21:15", title: "坐在她身边", art: "art-corridor",
+    text: [
+      "你没说话，只是穿过楼梯间的烛光，在林小雨身边的台阶上坐下。",
+      "周锐的声音悬在半空，一时没接下去。三个人看着你们，像看两个不按剧本走的人。",
+      "{wh}“有意思吗？”{/span}周锐说。",
+      "你没看他，只是把摄像机从台阶上拿过来，按了停止，“咔哒”一声，很小，但在安静的楼梯间里足够清楚。然后你把它抱在怀里，继续坐着。",
+      "抢回去？在值班主任的广播室隔壁？周锐的手抬了抬，又放下了。",
+      "{dim}“走。”{/span}他说。",
+      "脚步声远了。应急灯闪了一下，重新稳住。天花板上那缕长发，不知什么时候垂到了半空。",
+      "林小雨一直没说话。很久之后，她把头靠在冰凉的墙上，声音轻得像自言自语：{dim}“这是第一次……有人坐在恶人跟我中间。”{/span}",
+      "她往你手心塞了张纸条，先一步跑上楼梯，脚步轻轻的，像怕惊动什么。",
+      "纸条上是她的字：{wh}纸条·二：谢谢你。原来黑暗里坐下来，比站着喊更可怕——对他们来说。{/span}"
+    ],
+    choices: [
+      { t: "把纸条收好", tag: "线索", next: "c3_open", fx: { clue: "c2" } }
+    ]
+  },
+  c2_duty: {
+    chapter: "第二章", time: "2000.09.07 THU 21:15", title: "值班室的方向", art: "art-tv",
+    text: [
+      "你悄悄退出楼梯间，贴着墙往值班室走。",
+      "黑走廊里，你的心跳得像老式挂钟。经过广播室时，门缝里透出一点微弱的红光——停电了，可广播室的灯是亮的，那台电视还在放雪花。",
+      "你敲开值班室的门，告诉值班主任：楼梯间有人，摄像机，喇叭里有人念作文，声音失真。",
+      "值班主任皱着眉起身，抓上手电。走到楼梯间时，人已经散了，只剩林小雨一个人坐在台阶上，怀里抱着那盘录像带。",
+      "她把带子交给主任，什么也没说。只是你转身要走时，她轻轻拽了一下你的袖口，往你手里塞了张纸条。",
+      "回教室路上，你展开纸条：{wh}纸条·二：你走了，可是你回来了。记住这两件事不是一回事。{/span}",
+      "那天夜里，停电的走廊和失真的声音在你梦里来回播放。你听见自己在梦里也念了一句：我的朋友。",
+      "——谁的朋友？"
+    ],
+    choices: [
+      { t: "把纸条收好，记住这句话", tag: "线索", next: "c3_open", fx: { clue: "c2" } }
+    ]
+  },
+  c2_stay: {
+    chapter: "第二章", time: "2000.09.07 THU 21:20", title: "等电来的人", art: "art-tv",
+    text: [
+      "你决定留在教室。",
+      "理智说：转学生，人生地不熟，别惹事。可你的耳朵不受理智管，一直朝着走廊偏。",
+      "烛光里，有人传阅新到的漫画，有人打着手电玩贪吃蛇的电子表。一切如常。",
+      "九点四十，来电了。日光灯管“啪”地一声全亮，白得刺眼。广播室的红灯灭了，那台电视却还亮着雪花。",
+      "林小雨回到座位。刘海有点乱，眼睛红红的，谁也没看，坐下，翻开泡皱又晾干的课本，一动不动。",
+      "她的袖口……湿了一小块。",
+      "全班谁也没有问。你也没有。",
+      "只是从那天起，晚自习停电时，广播里那声“我的朋友”总会在你脑子里自己响一遍。滋滋的，失真的，怎么也关不掉。",
+      "更糟的是，从那天起，你偶尔会在课桌里发现湿脚印——很小，鞋尖朝着你。"
+    ],
+    fx: "dread",
+    choices: [
+      { t: "第二天，去找林小雨问清楚", tag: "弥补", next: "c3_open", fx: { bond: 1 } },
+      { t: "当作什么都没发生", tag: "回避", next: "c3_open" }
+    ]
+  },
+  c3_open: {
+    chapter: "第三章", time: "2000.09.15 FRI", title: "被涂掉的合影", art: "art-photo",
+    text: [
+      "周五下午，教室后墙的“班级园地”贴出了上学期期末的班级合影。",
+      "蓝色校服一排排，站在千禧年崭新的阳光里。第二排最右边有一小块奇怪的白色——像被涂改液一层层盖住，又用圆珠笔反复描过。",
+      "你凑近看。涂改液下面隐约透出一个女生的轮廓。",
+      "你回到座位，从文具盒里拿出那半页《我的朋友》，又想起林小雨本子扉页上的名字——和合影上被涂掉的位置，分毫不差。",
+      "{wh}照片里的她，被整个班级弄丢了。{/span}",
+      "放学时，你在涂改液旁边发现一行用牙签尖刻上去的小字，只有指甲盖大——",
+      "{wh}纸条·三：我不是第一个被涂掉的人。你数数这张墙上还有几个白点？{/span}",
+      "你数了。三个。加上今天这张，四个。"
+    ],
+    choices: [
+      { t: "当面问林小雨，照片是怎么回事", tag: "结交", next: "c3_talk", fx: { bond: 1 } },
+      { t: "把周锐约出来，单独对质", tag: "勇气", next: "c3_duel", fx: { courage: 2 } },
+      { t: "拍下照片，去查之前那些白点是谁", tag: "线索", next: "c3_wall", fx: { clue: "c3" } }
+    ]
+  },
+  c3_talk: {
+    chapter: "第三章", time: "2000.09.15 FRI", title: "她的名字", art: "art-photo",
+    text: [
+      "放学后，教室里只剩你们两个。夕阳把窗台上的书影拉得很长。",
+      "{dim}“照片上那个被涂掉的……是你吧。”{/span}",
+      "林小雨擦黑板的手停住了。粉笔灰簌簌地落。",
+      "她背对着你，很久，点了点头。",
+      "{dim}“初一下学期拍的。他们说，班级合影里不该有我这种‘脏东西’。”{/span}她的声音很平，“涂掉照片那天，我正好请病假。所以没有人看见——我是说，没有人愿意看见。”",
+      "“为什么不告诉家长？”",
+      "{dim}“我爸妈在外地打工。”{/span}她转过身，笑了笑，“信里写了他们会担心，可是隔着一千两百公里，担心又能怎么样呢？”",
+      "夕阳落在她脸上，她忽然认真地看你：{dim}“陈默，你为什么对我好？”{/span}",
+      "“因为照片可以涂掉，”你说，“人不可以。”",
+      "她低下头。你看见眼泪落在积着粉笔灰的地面上，砸出一个个深色的小圆点，像下了一场很小的雨。",
+      "临走时，她把一样东西放进你手心：一张折起来的旧照片——初一下学期那张合影的原始版，最右边，扎马尾的她笑得很用力。{wh}纸条·三（背面）：帮我留着它。别让白点变成第四个。{/span}"
+    ],
+    choices: [
+      { t: "郑重收好照片和纸条", tag: "线索", next: "c4_open", fx: { clue: "c3", bond: 1 } }
+    ]
+  },
+  c3_duel: {
+    chapter: "第三章", time: "2000.09.15 FRI", title: "器材室对质", art: "art-corridor",
+    text: [
+      "放学后，你在器材室堵住了周锐。乒乓球台后面，他把书包摔在垫子上，转过头来。",
+      "{wh}“你到底想怎样？”{/span}",
+      "“录像带、泼水的书包、涂掉的照片——还有墙上那三个白点。”你一件件数，“周锐，你不是在开玩笑，你是在毁人。”",
+      "他盯着你，忽然笑了，笑得肩膀都在抖：{wh}“知道我爸是谁吗？年级主任都要给我面子。你数这些，谁信你？”{/span}",
+      "“那就让他们不得不信。”你从口袋里掏出一张纸，“我洗了三张照片。涂改液盖得住一张，盖不住三张。”",
+      "其实只有一张，是你在文具店两毛钱翻拍的。但周锐不知道。",
+      "他脸上的笑一点点冷下去。半晌，他从牙缝里挤出一句话：{wh}“你最好祈祷，别落单。”{/span}",
+      "你走出器材室，后背全是汗。走廊的灯一盏盏在你身后熄灭，值班大爷在锁门。",
+      "你听见身后很远的地方，周锐对跟班说了句什么。风把词吹散了，只剩两个字滚进耳朵——",
+      "{wh}……录像带。{/span}",
+      "你加快了脚步。经过走廊尽头时，那台旧电视亮了一下，又暗了。"
+    ],
+    fx: "dread",
+    choices: [
+      { t: "明天把照片的事告诉林小雨，一起想办法", tag: "结交", next: "c4_open", fx: { bond: 1 } },
+      { t: "谁也不告诉，自己把照片藏好", tag: "独行", next: "c4_open" }
+    ]
+  },
+  c3_wall: {
+    chapter: "第三章", time: "2000.09.16 SAT", title: "三个白点", art: "art-photo",
+    text: [
+      "周六上午，你借口还书回了趟学校。",
+      "班级园地的墙上，另外三个白点你挨个看过去：1998届合影右下角、1999届运动会团体照最后一排、还有一张泛黄的合唱比赛照片。",
+      "合唱照片的白点旁留着半个没涂干净的作业本标签，上面有个褪色的名字：{dim}何——{/span}，最后一个字被撕掉了。",
+      "你去问看门的大爷。大爷眯着眼想了半天：{dim}“姓何的？有个小姑娘，前年转走的。走得急，书都没拿完。”{/span}",
+      "“为什么走得急？”",
+      "大爷摆摆手，不肯说了。转身时你看见他后颈上有一道旧疤，像被什么长条状的东西勒过。",
+      "回去的路上，你把“何”和“三个白点”写在同一张纸上。写完忽然意识到一件事：",
+      "每隔一年，这所学校的墙上就多一个白点。",
+      "{wh}千禧年了，新千年的第一张合影，还会再有吗？{/span}"
+    ],
+    choices: [
+      { t: "把调查到的名字记下来", tag: "线索", next: "c4_open", fx: { clue: "c3" } },
+      { t: "到此为止，别再查了", tag: "回避", next: "c4_open" }
+    ]
+  },
+  c4_open: {
+    chapter: "终章", time: "2000.09.29 FRI", title: "天台", art: "art-roof",
+    text: [
+      "国庆放假前一天，下雨了。",
+      "周锐他们把林小雨的作文本抢走了——就是那篇《我的朋友》。他们说要在国庆联欢会上当着全校朗读，“让大家听听她多可怜”。",
+      "林小雨一整天没抬头。放学铃响时，她收拾书包的手停了一下，然后没背书包，一个人往教学楼顶楼走。",
+      "千禧年的教学楼只有四层。顶楼是水房和天台，铁门常年挂着锁——今天，锁是开着的，门轴上滴着水。",
+      "你在楼梯口追上了她。天台的风很大，雨横着打在脸上。城市在远处灰蒙蒙的，像一张还没显影的照片。",
+      "{dim}“陈默。”{/span}她背对着你，声音被风吹得断断续续，“我想，我转走吧。像那个姓何的姐姐一样。转走就好了。”",
+      "“然后下一个学校的墙上，再涂掉一个白点吗？”",
+      "她没有说话。风很大。她转过身来的一瞬间，你看见她的刘海湿透了，一缕一缕贴在脸上——像天花板上那缕黑色的长发。",
+      "你口袋里的手机毫无预兆地震了一下。屏幕亮了：{wh}来电号码未知。{/span}你按下拒接。它立刻又响起来。",
+      "你手里攥着这一路收来的东西：纸条、半页作文、那盘没有标签的录像带、三张照片，还有墙上那个“何”字。"
+    ],
+    fx: "dread",
+    choices: [
+      { t: "带着录像带和证据，陪她一起走进教导处", tag: "面对", next: "resolve", fx: { courage: 2, bond: 1 } },
+      { t: "当场拨通她在外地父母的电话，把一切说出来", tag: "面对", next: "resolve", fx: { courage: 1, bond: 2 } },
+      { t: "劝她再忍到毕业，先保自己平安", tag: "退让", next: "resolve", fx: { courage: -2, bond: -1 } },
+      { t: "把录像带塞回抽屉，关上天台铁门，下楼", tag: "退让", next: "resolve", fx: { courage: -3, bond: -2 } }
+    ]
+  }
+};
+
+/* ================= 两个结局 ================= */
+var ENDINGS = {
+  rescue: {
+    label: "ENDING 01 — 雨停了", title: "《我的朋友》有了下文",
+    text: [
+      "电话被你按进了口袋深处，震动隔着布料一下下撞着大腿，像某种活物的心跳。",
+      "你没有看它。你只是把录像带举起来，对着她，也对着雨：{dim}“走。我们去教导处。这一次，不让任何人替我们决定。”{/span}",
+      "她看着你，很久，点了点头。",
+      "教导处的灯亮到深夜。泼水的纸条、没有标签的录像带、三张照片、墙上的刻痕，一样样摊在桌上。教导主任看完，摘下眼镜，擦了很久。",
+      "“明天通知家长。”他说，“这件事，到此为止。”",
+      "十月八日，学校贴出通报：周锐等三人记过，班级设立心理辅导课，刘老师调任并作检讨。没人再提那盘录像带——它作为证物封进了档案袋，标签上写着日期和名字。",
+      "联欢会上，没有人朗读那篇作文。作文本完璧归赵，最后一页多了一行铅笔字，是林小雨补上的下文——",
+      "{wh}“……如果有一天有人愿意听我说话，我会告诉他：谢谢你没有绕开我。”{/span}",
+      "千禧年的第一场雪落下时，班级园地换了新合影。最右边，扎马尾的女生笑得很用力。没有人再提涂改液，因为所有人都明白了一件事：",
+      "{dim}照片上可以涂掉一个人，但只要有一个人的眼睛是睁着的，班级就涂不掉她。{/span}",
+      "后来那台旧电视被搬走了。据说搬走那天，屏幕亮了一下，雪花里有个扎马尾的背影，朝镜头挥了挥手。",
+      "像道别。也像提醒。"
+    ]
+  },
+  death: {
+    label: "ENDING 02 — 第七天", title: "无人接听", dead: true,
+    text: [
+      "你说：“再忍一学期吧，先别惹事了。”",
+      "她看着你，很久没说话。雨顺着她的刘海往下滴，在地砖上砸出一小片深色。",
+      "{dim}“我知道了。”{/span}她说。",
+      "你关上天台铁门。锁扣“咔哒”一声，很轻，很稳。",
+      "下楼时，口袋里的手机终于不震了。你松了口气。",
+      "第二天清晨，清洁工在天台上捡到一件湿透的校服。人已经不在了。没有遗书，没有告别，只有一张被雨泡烂的纸，摊在排水口旁边——是那篇《我的朋友》的最后一页，上面只多了半句：",
+      "{wh}“如果有一天有人愿意听我说话……”{/span}",
+      "学校没有通报。广播照常响，眼保健操的音乐里，偶尔混进一个女生念作文的声音，断断续续，滋滋作响。值日生去关广播室的门，发现门从里面锁着，钥匙却好好挂在墙上。",
+      "你开始接到那通电话。每天凌晨三点十七分，号码未知。接起来，听筒里没有声音，只有很轻的、湿漉漉的脚步声，从话筒那一端一步一步走到你耳边。",
+      "第四天，你在课桌里又找到那串湿脚印。鞋尖朝着你。",
+      "第六天，你把那张原始合影翻出来。第二排最右边，林小雨的位置空了——不是涂改液，是本来就没有人，像她从未站过那里。",
+      "第七天夜里，电话又响了。",
+      "这一次，听筒里传来她的声音，很轻，很近，像贴着你的耳朵：",
+      "{wh}“陈默，这次……你听见我说话了。”{/span}",
+      "窗外有人在敲玻璃。三下。停顿。再敲三下。",
+      "你想起那篇作文的开头：{dim}我从来没有朋友。{/span}",
+      "灯灭了。",
+      "第二天，人们在你房间的桌上发现那盘没有标签的录像带。电视还开着，雪花里，走廊尽头亮着一粒昏黄的灯。灯下站着一个人，背对镜头，梳着马尾。",
+      "你的手机里，多了一段凌晨三点十七分拍下的视频——画面是你自己，坐在书桌前，一动不动。",
+      "电话铃声在空房间里响了很久。",
+      "没有人接。",
+      "{wh}——请勿在深夜独自回看这段故事。{/span}"
+    ]
+  }
+};
+
+/* ================= 游戏状态与渲染 ================= */
+var state = { courage: 0, bond: 0, clues: {} };
+var CLUE_TOTAL = 3;
+function clueCount() { return Object.keys(state.clues).length; }
+
+var stage = document.getElementById("stage");
+var hud = {
+  chapter: document.getElementById("hud-chapter"),
+  time: document.getElementById("hud-time"),
+  clues: document.getElementById("hud-clues"),
+  bond: document.getElementById("hud-bond"),
+  courage: document.getElementById("hud-courage")
+};
+
+function renderHud(scene) {
+  if (scene && scene.chapter) hud.chapter.textContent = scene.chapter;
+  if (scene && scene.time) hud.time.textContent = scene.time;
+  hud.clues.textContent = clueCount() + "/" + CLUE_TOTAL;
+  hud.bond.textContent = Math.max(0, state.bond);
+  hud.courage.textContent = Math.max(0, state.courage);
+}
+
+function applyFx(fx) {
+  if (!fx || typeof fx !== "object") return;
+  if (fx.courage) state.courage = Math.max(0, state.courage + fx.courage);
+  if (fx.bond) state.bond = Math.max(0, state.bond + fx.bond);
+  if (fx.clue && !state.clues[fx.clue]) state.clues[fx.clue] = true;
+}
+
+function glitch() {
+  document.body.classList.remove("glitch-once");
+  void document.body.offsetWidth;
+  document.body.classList.add("glitch-once");
+}
+
+/* ---------- 打字机 ---------- */
+function typeParagraphs(container, paras, onAllDone) {
+  container.textContent = "";
+  var pi = 0, ci = 0, p = null, caret = null, done = false, timer = null;
+  function cleanup() {
+    if (timer) { clearTimeout(timer); timer = null; }
+    document.removeEventListener("click", finish, true);
+    document.removeEventListener("keydown", finish, true);
+  }
+  function finish() {
+    if (done) { cleanup(); if (onAllDone) onAllDone(); return; }
+    done = true; cleanup();
+    container.textContent = "";
+    paras.forEach(function (txt) {
+      var el = document.createElement("p");
+      el.innerHTML = sanitizeRich(txt);
+      container.appendChild(el);
+    });
+    if (onAllDone) onAllDone();
+  }
+  function tick() {
+    if (done) return;
+    if (pi >= paras.length) {
+      done = true;
+      if (caret && caret.parentNode) caret.parentNode.removeChild(caret);
+      cleanup();
+      if (onAllDone) onAllDone();
+      return;
+    }
+    if (!p) {
+      p = document.createElement("p");
+      container.appendChild(p);
+      caret = document.createElement("span");
+      caret.className = "caret";
+      container.appendChild(caret);
+    }
+    var plain = stripMarkers(stripTags(paras[pi]));
+    if (ci < plain.length) {
+      container.insertBefore(document.createTextNode(plain.charAt(ci)), caret);
+      ci++;
+      if (ci % 2 === 0) Sound.key();
+      timer = setTimeout(tick, 26);
+    } else {
+      p.innerHTML = sanitizeRich(paras[pi]);
+      if (caret && caret.parentNode) caret.parentNode.removeChild(caret);
+      pi++; ci = 0; p = null; caret = null;
+      timer = setTimeout(tick, 220);
+    }
+  }
+  function stripTags(s) {
+    var d = document.createElement("div");
+    d.textContent = s;
+    return d.textContent || "";
+  }
+  document.addEventListener("click", finish, true);
+  document.addEventListener("keydown", finish, true);
+  tick();
+}
+
+function scrollBottom() {
+  window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+}
+
+/* ---------- 场景骨架 ---------- */
+function buildSceneSkeleton(scene) {
+  var sec = document.createElement("section");
+  sec.className = "scene";
+
+  if (scene.art) {
+    var bank = document.getElementById(scene.art);
+    if (bank) {
+      var frame = document.createElement("div");
+      frame.className = "art-frame";
+      frame.appendChild(bank.cloneNode(true));
+      var cap = document.createElement("span");
+      cap.className = "art-caption";
+      cap.textContent = "REC -- " + scene.time;
+      frame.appendChild(cap);
+      sec.appendChild(frame);
+    }
+  }
+  var stamp = document.createElement("div");
+  stamp.className = "scene-stamp";
+  stamp.textContent = "REC " + scene.time + " — " + scene.chapter;
+  var h2 = document.createElement("h2");
+  h2.className = "scene-title";
+  h2.textContent = scene.title;
+  var hint = document.createElement("div");
+  hint.className = "typing-hint";
+  hint.textContent = "点击文字或按任意键跳过";
+  var textEl = document.createElement("div");
+  textEl.className = "scene-text";
+  var choicesEl = document.createElement("div");
+  choicesEl.className = "choices";
+  choicesEl.style.display = "none";
+  sec.appendChild(stamp);
+  sec.appendChild(h2);
+  sec.appendChild(hint);
+  sec.appendChild(textEl);
+  sec.appendChild(choicesEl);
+  stage.textContent = "";
+  stage.appendChild(sec);
+  return { textEl: textEl, choicesEl: choicesEl, hint: hint };
+}
+
+function buildChoice(label, tagText, onClick) {
+  var btn = document.createElement("button");
+  btn.className = "choice-btn";
+  btn.innerHTML = sanitizeRich(label);
+  var tag = document.createElement("span");
+  tag.className = "tag";
+  tag.textContent = "[ " + tagText + " ]";
+  btn.appendChild(tag);
+  btn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    onClick();
+  });
+  return btn;
+}
+
+function goNext(c) {
+  Sound.select();
+  applyFx(c.fx);
+  renderHud(null);
+  if (c.next === "resolve") {
+    var score = state.courage + state.bond + clueCount();
+    BGM.ending(score >= 8 ? "rescue" : "death");
+    showEnding(score >= 8 ? "rescue" : "death");
+  } else if (c.next) {
+    showScene(c.next);
+  }
+}
+
+function showScene(id) {
+  var sc = SCENES[id];
+  if (!sc) return;
+  renderHud(sc);
+  var parts = buildSceneSkeleton(sc);
+  var textEl = parts.textEl, choicesEl = parts.choicesEl;
+
+  if (sc.fx === "dread") {
+    Sound.dread(); BGM.dread(); glitch();
+    document.body.classList.add("flicker");
+    setTimeout(function () { document.body.classList.remove("flicker"); }, 1800);
+  } else {
+    Sound.page();
+  }
+
+  typeParagraphs(textEl, sc.text, function () {
+    parts.hint.textContent = "";
+    if (sc.choices && sc.choices.length) {
+      choicesEl.style.display = "grid";
+      sc.choices.forEach(function (c) {
+        choicesEl.appendChild(buildChoice(c.t, c.tag || "", function () { goNext(c); }));
+      });
+      scrollBottom();
+    }
+  });
+}
+
+function showEnding(key) {
+  var ed = ENDINGS[key];
+  renderHud({ chapter: key === "rescue" ? "结局 01" : "结局 02", time: "2000.12.31" });
+
+  stage.textContent = "";
+  var card = document.createElement("section");
+  card.className = "ending-card" + (ed.dead ? " ending-bad" : "");
+
+  var label = document.createElement("div");
+  label.className = "ending-label";
+  label.textContent = ed.label;
+  var h2 = document.createElement("h2");
+  h2.className = "ending-title";
+  h2.textContent = ed.title;
+  card.appendChild(label);
+  card.appendChild(h2);
+
+  var bank = document.getElementById(ed.dead ? "art-phone" : "art-rain");
+  if (bank) {
+    var frame = document.createElement("div");
+    frame.className = "art-frame";
+    frame.appendChild(bank.cloneNode(true));
+    card.appendChild(frame);
+  }
+
+  var textEl = document.createElement("div");
+  textEl.className = "scene-text";
+  card.appendChild(textEl);
+
+  var summary = document.createElement("div");
+  summary.className = "ending-summary";
+  summary.textContent = "勇气 " + state.courage + " · 心意 " + state.bond + " · 线索 " + clueCount() + "/" + CLUE_TOTAL;
+  card.appendChild(summary);
+  stage.appendChild(card);
+
+  if (ed.dead) {
+    document.body.classList.add("death-mode");
+    var ring = document.createElement("div");
+    ring.className = "ring-mark";
+    ring.textContent = "铃 …… 铃 ……";
+    stage.appendChild(ring);
+  }
+
+  typeParagraphs(textEl, ed.text, function () {
+    var btnRow = document.createElement("div");
+    btnRow.style.textAlign = "center";
+    var btn = document.createElement("button");
+    btn.className = "restart-btn";
+    btn.textContent = "↻ 回到 2000 年 9 月 1 日";
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      Sound.select();
+      restart();
+    });
+    btnRow.appendChild(btn);
+    stage.appendChild(btnRow);
+    scrollBottom();
+  });
+  scrollBottom();
+}
+
+function restart() {
+  state = { courage: 0, bond: 0, clues: {} };
+  document.body.classList.remove("death-mode");
+  stage.textContent = "";
+  renderHud({ chapter: "序章", time: "2000.09.01 FRI" });
+  BGM.setIntensity(0);
+  showScene("prologue");
+}
+
+/* ================= 启动 ================= */
+var boot = document.getElementById("boot");
+var game = document.getElementById("game");
+var bgmBtn = document.getElementById("bgm-toggle");
+var sfxBtn = document.getElementById("sfx-toggle");
+
+function startGame() {
+  Sound.select();
+  BGM.init();
+  boot.classList.add("off");
+  setTimeout(function () { boot.style.display = "none"; }, 850);
+  game.style.display = "block";
+  renderHud({ chapter: "序章", time: "2000.09.01 FRI" });
+  setTimeout(function () { showScene("prologue"); }, 400);
+}
+
+boot.addEventListener("click", startGame);
+document.getElementById("boot-start").addEventListener("click", function (e) {
+  e.stopPropagation();
+  startGame();
+});
+
+bgmBtn.addEventListener("click", function (e) {
+  e.stopPropagation();
+  var on = BGM.toggle();
+  bgmBtn.textContent = on ? "音乐:开" : "音乐:关";
+  bgmBtn.classList.toggle("off", !on);
+});
+sfxBtn.addEventListener("click", function (e) {
+  e.stopPropagation();
+  var on = Sound.toggle();
+  sfxBtn.textContent = on ? "音效:开" : "音效:关";
+  sfxBtn.classList.toggle("off", !on);
+  if (on) Sound.select();
+});
+</script>
+</body>
+</html>
